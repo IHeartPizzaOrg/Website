@@ -9,7 +9,7 @@ type Status = "idle" | "sending" | "sent" | "failed";
 
 export default function UnsubscribePage() {
     const [status, setStatus] = useState<Status>("idle");
-    const { getHeaders } = useHoneypot();
+    const { getHeaders, honeypotRef } = useHoneypot();
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -19,7 +19,7 @@ export default function UnsubscribePage() {
         try {
             await contactApi.post("/unsubscribe", null, {
                 params: { contact_email: formData.get("email") },
-                headers: getHeaders(formData),
+                headers: getHeaders(),
             });
             setStatus("sent");
         } catch (error) {
@@ -88,7 +88,7 @@ export default function UnsubscribePage() {
                             {status === "sending" ? "Sending" : "Unsubscribe"}
                         </button>
 
-                        <HoneypotField />
+                        <HoneypotField ref={honeypotRef} />
                     </form>
 
                     {status === "failed" && (

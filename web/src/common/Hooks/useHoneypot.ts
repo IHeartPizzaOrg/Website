@@ -1,20 +1,21 @@
-import { useState } from "react";
-import { HONEYPOT_FIELD_NAME } from "../components/HoneypotField.tsx";
+import { useRef, useState } from "react";
 
 /**
- * Pairs with <HoneypotField/>: tracks how long the form has been on screen
- * and reads the honeypot value at submit time, both sent as headers so the
- * backend can reject bots without either check touching the real payload.
+ * Pairs with <HoneypotField ref={honeypotRef}/>: tracks how long the form
+ * has been on screen and reads the honeypot value at submit time, both sent
+ * as headers so the backend can reject bots without either check touching
+ * the real payload.
  */
 export function useHoneypot() {
     const [startedAt] = useState(() => Date.now());
+    const honeypotRef = useRef<HTMLInputElement>(null);
 
-    function getHeaders(formData: FormData) {
+    function getHeaders() {
         return {
-            "x-hp-field": (formData.get(HONEYPOT_FIELD_NAME) as string) ?? "",
+            "x-hp-field": honeypotRef.current?.value ?? "",
             "x-form-started-at": String(startedAt),
         };
     }
 
-    return { getHeaders };
+    return { getHeaders, honeypotRef };
 }

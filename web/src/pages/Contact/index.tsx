@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type RefObject } from "react";
 import { Link } from "react-router";
 import { contactApi } from "../../constants/axiosClient.ts";
 import HoneypotField from "../../common/components/HoneypotField.tsx";
@@ -8,9 +8,10 @@ interface ContactFormProps {
     HandleSubmit: (event: FormEvent<HTMLFormElement>) => void;
     failed: boolean;
     sending: boolean;
+    honeypotRef: RefObject<HTMLInputElement | null>;
 }
 
-const ContactForm = ({ HandleSubmit, failed, sending }: ContactFormProps) => {
+const ContactForm = ({ HandleSubmit, failed, sending, honeypotRef }: ContactFormProps) => {
     return (
         <div className="grid gap-10 md:grid-cols-2 md:gap-12">
             {/* Was min-h-[500px] with no upper bound, so it dwarfed the form on
@@ -99,7 +100,7 @@ const ContactForm = ({ HandleSubmit, failed, sending }: ContactFormProps) => {
                     </button>
                 </div>
 
-                <HoneypotField />
+                <HoneypotField ref={honeypotRef} />
             </form>
         </div>
     );
@@ -137,7 +138,7 @@ export default function ContactPage() {
     const [messageSent, setMessageSent] = useState(false);
     const [failed, setFailed] = useState(false);
     const [sending, setSending] = useState(false);
-    const { getHeaders } = useHoneypot();
+    const { getHeaders, honeypotRef } = useHoneypot();
 
     const HandleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -156,7 +157,7 @@ export default function ContactPage() {
                     subject: formData.get("subject"),
                     body: formData.get("message"),
                 },
-                { headers: getHeaders(formData) },
+                { headers: getHeaders() },
             );
             setMessageSent(true);
         } catch (error) {
@@ -182,6 +183,7 @@ export default function ContactPage() {
                         HandleSubmit={HandleSubmit}
                         failed={failed}
                         sending={sending}
+                        honeypotRef={honeypotRef}
                     />
                 ) : (
                     <Confirmation ResetForm={ResetForm} />

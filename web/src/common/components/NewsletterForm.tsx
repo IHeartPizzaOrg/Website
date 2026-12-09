@@ -25,7 +25,7 @@ export default function NewsletterForm({
     align = "center",
 }: NewsletterFormProps) {
     const [status, setStatus] = useState<Status>("idle");
-    const { getHeaders } = useHoneypot();
+    const { getHeaders, honeypotRef } = useHoneypot();
 
     async function handleSignUp(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -42,7 +42,7 @@ export default function NewsletterForm({
                     shouldDelete: false,
                     tags,
                 },
-                { headers: getHeaders(formData) },
+                { headers: getHeaders() },
             );
             setStatus("joined");
         } catch (error) {
@@ -114,7 +114,7 @@ export default function NewsletterForm({
                     {status === "sending" ? "Sending" : "Join now"}
                 </button>
 
-                <HoneypotField />
+                <HoneypotField ref={honeypotRef} />
             </form>
 
             {status === "failed" && (
